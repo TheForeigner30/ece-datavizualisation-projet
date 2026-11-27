@@ -1,3 +1,18 @@
+[project]
+name = "ece-datavizualisation-projet"
+version = "0.1.0"
+description = "Analyse de l'enquête Stack Overflow pour une ESN"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "numpy>=1.26",
+    "pandas>=2.2",
+    "plotly>=5.24",
+    "streamlit>=1.40",
+]
+
+[dependency-groups]
+dev = ["pytest>=8.0"]
+
 [tool.pytest.ini_options]
 pythonpath = ["."]
 testpaths = ["tests"]
