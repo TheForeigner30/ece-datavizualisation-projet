@@ -11,6 +11,12 @@ from src.population import Filtres
 DEFAUTS = {"zone": "France", "annee": ANNEES[0], "roles": [], "experience": []}
 
 
+def reinitialiser() -> None:
+    """Réinitialise les filtres persistants au périmètre par défaut du projet."""
+    for cle, valeur in DEFAUTS.items():
+        st.session_state[cle] = valeur.copy() if isinstance(valeur, list) else valeur
+
+
 def _persistant(cle: str) -> str:
     """Les clés de widget sont effacées quand on change de page : on garde la valeur
     dans une clé à nous (`cle`) et on la recopie dans la clé du widget (`_w_cle`)."""
@@ -29,12 +35,15 @@ def barre_filtres(roles_possibles: list[str]) -> Filtres:
     """Affiche les filtres communs dans la barre latérale et renvoie les choix."""
     with st.sidebar:
         st.header("Population")
-        st.radio("Zone", list(ZONES), key=_persistant("zone"), on_change=_sauver, args=("zone",))
+        st.radio("Zone géographique", list(ZONES), key=_persistant("zone"), on_change=_sauver, args=("zone",))
         st.selectbox("Année", ANNEES, key=_persistant("annee"), on_change=_sauver, args=("annee",))
         st.multiselect("Rôles (vide = tous)", roles_possibles, key=_persistant("roles"),
                        on_change=_sauver, args=("roles",))
         st.multiselect("Expérience (vide = toutes)", [t[0] for t in TRANCHES_EXPERIENCE],
                        key=_persistant("experience"), on_change=_sauver, args=("experience",))
+        st.button("Réinitialiser les filtres", key="reinitialiser_filtres", on_click=reinitialiser,
+                  width="stretch")
+        st.caption("Le bouton rétablit France, 2026 et tous les profils et niveaux d'expérience.")
     return Filtres(**{k: st.session_state[k] for k in DEFAUTS})
 
 

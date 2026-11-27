@@ -5,7 +5,7 @@ import _racine  # noqa: F401  (doit précéder les imports de src)
 import pandas as pd
 import streamlit as st
 
-from src.chargement import charger_enquete, chemin_enquete, separer_choix
+from src.chargement import charger_enquete, chemin_enquete
 from src.config import ANNEE_PRINCIPALE
 from src.population import Filtres, appliquer_filtres
 
@@ -23,7 +23,7 @@ def roles_possibles() -> list[str]:
     df, _ = enquete(ANNEE_PRINCIPALE)
     if "role" not in df:
         return []
-    return sorted(separer_choix(df["role"]).explode().str.strip().unique())
+    return sorted(df["role"].dropna().astype(str).unique())
 
 
 @st.cache_data

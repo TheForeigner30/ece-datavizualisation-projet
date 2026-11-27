@@ -1,66 +1,136 @@
-"""Tableau de bord principal (M4) : le message pour l'ESN, trois indicateurs,
-la figure principale et une carte par axe. Lancement : streamlit run app/Accueil.py"""
-
-from dataclasses import replace
+"""Tableau de bord collectif – AI Deployment Insights 2026."""
 
 import streamlit as st
 
 import donnees
-from affichage import afficher_population, bandeau_demo, barres_par_zone
+from affichage import COULEURS_TRUST, afficher_population, cartes_kpi, fig_distribution
 from filtres import barre_filtres
-from src.analyse import axe_1, axe_2, axe_3, axe_4
-from src.analyse.commun import comparer_zones
-from src.population import appliquer_filtres, population_label
+from src.analyse.dashboard import distributions_dashboard, indicateurs_dashboard
+from src.config import N_MASQUE
+from src.population import population_label
 
-st.set_page_config(page_title="L'IA chez les développeurs – ESN", layout="wide")
+st.set_page_config(page_title="AI Deployment Insights 2026", layout="wide")
+
+st.title("AI Deployment Insights 2026")
+st.markdown(
+    "Aide à la décision pour une ESN française qui étudie l'équipement de ses développeurs "
+    "en assistants d'intelligence artificielle."
+)
+st.markdown("**Problématique business :** comment déployer des assistants utiles tout en organisant la vérification de leurs réponses ?")
 
 filtres = barre_filtres(donnees.roles_possibles())
 df_complet, demo = donnees.enquete(filtres.annee)
+if demo:
+    st.error("Le dashboard collectif exige les réponses réelles 2026. Téléchargez-les avec `uv run python scripts/telecharger.py --annee 2026`.")
+    st.stop()
 df = donnees.population_courante(filtres)
 
-bandeau_demo(demo)
-st.caption(population_label(df, "usage_ia", filtres).texte)
-
-st.title("Les développeurs ont adopté l'IA, mais ne lui font confiance que s'ils peuvent vérifier")
-st.markdown("**Pour l'ESN :** équiper sans outiller la vérification, c'est payer pour un outil sous-utilisé.")
-
-# Trois indicateurs
-c1, c2, c3 = st.columns(3)
-c1.metric("Utilisent l'IA chaque jour", f"{axe_1.part_quotidiens(df):.0%}")
-c2.metric("Ne font confiance qu'en vérifiant", f"{axe_3.part_confiance_conditionnelle(df):.0%}")
-c3.metric("Premier frein à l'adoption", axe_4.premier_frein(df) or "–")
-
-# Figure principale : confiance selon la fréquence d'usage, zone choisie contre Monde
-st.subheader("Plus on utilise l'IA, plus on lui fait confiance… sans cesser de vérifier")
-zones = [filtres.zone, "Monde"] if filtres.zone != "Monde" else ["Monde"]
-resultat = comparer_zones(df_complet, filtres, zones, axe_3.confiance_selon_usage)
-st.plotly_chart(
-    barres_par_zone(resultat, x="groupe", titre="Part qui fait confiance aux résultats de l'IA, selon la fréquence d'usage",
-                    x_titre="Fréquence d'usage"),
-    use_container_width=True,
+st.subheader("Population sélectionnée")
+st.caption(
+    f"Stack Overflow Developer Survey {filtres.annee} · {filtres.zone} · "
+    f"{len(df):,} répondants après filtres (sur {len(df_complet):,} dans l'année sélectionnée).".replace(",", " ")
 )
-for zone in zones:
-    sous = appliquer_filtres(df_complet, replace(filtres, zone=zone))
-    afficher_population(population_label(sous, "confiance_ia", replace(filtres, zone=zone)))
+if len(df) < N_MASQUE:
+    st.warning(f"La population filtrée compte moins de {N_MASQUE} répondants. Les indicateurs concernés sont masqués.")
+if len(df_complet) and df["pays"].notna().sum() < len(df):
+    inconnus = len(df) - int(df["pays"].notna().sum())
+    st.caption(f"{inconnus:,} répondants de cette sélection n'ont pas indiqué leur pays.".replace(",", " "))
 
-# Une carte par axe
-st.subheader("Les quatre axes")
-cartes = st.columns(4)
-with cartes[0]:
-    st.metric("1 · Adoption et usages", f"{axe_1.part_quotidiens(df):.0%}", help="Utilisateurs quotidiens")
-    st.page_link("pages/1_Adoption.py", label="Ouvrir l'axe 1", icon="➡️")
-with cartes[1]:
-    outils = donnees.calcul_courant(axe_2.classement_outils, filtres)
-    st.metric("2 · Outils et modèles", outils.iloc[0]["modalite"] if not outils.empty else "–", help="Outil le plus utilisé")
-    st.page_link("pages/2_Outils.py", label="Ouvrir l'axe 2", icon="➡️")
-with cartes[2]:
-    st.metric("3 · Confiance", f"{axe_3.part_confiance_conditionnelle(df):.0%}", help="Confiance sous condition de vérifier")
-    st.page_link("pages/3_Confiance.py", label="Ouvrir l'axe 3", icon="➡️")
-with cartes[3]:
-    st.metric("4 · Coûts et freins", axe_4.premier_frein(df) or "–", help="Premier frein")
-    st.page_link("pages/4_Couts.py", label="Ouvrir l'axe 4", icon="➡️")
+indicateurs = indicateurs_dashboard(df)
+
+
+def valeur_kpi(cle: str) -> tuple[str, str]:
+    part, n, ok = indicateurs[cle]
+    if not ok:
+        return "Masqué", f"n = {n:,} · seuil : {N_MASQUE}".replace(",", " ")
+    return f"{part:.1%}", f"n = {n:,}".replace(",", " ")
+
+
+pct_usage, n_usage = valeur_kpi("quotidien")
+pct_confiance, n_confiance = valeur_kpi("confiance_verifiable")
+pct_sources, n_sources = valeur_kpi("sources_importantes")
+cartes_kpi([
+    ("Répondants dans la population sélectionnée", f"{len(df):,}".replace(",", " "), f"Année {filtres.annee} · {filtres.zone}"),
+    ("Assistants de code utilisés quotidiennement", pct_usage, f"Parmi les réponses AIFreq_1 valides · {n_usage}"),
+    ("Confiance si résultat facilement vérifiable", pct_confiance, f"Parmi les réponses AITrust valides · {n_confiance}"),
+    ("Sources jugées importantes ou très importantes", pct_sources, f"Parmi les réponses KnowledgeSourceAI valides · {n_sources}"),
+])
+
+st.subheader("Ce que les répondants déclarent sur la confiance")
+st.caption(
+    "Constat descriptif, sans lien causal avec la fréquence d'utilisation. Les modalités de confiance "
+    "restent distinctes ; « Not sure / I do not use AI tools » est conservée dans le dénominateur."
+)
+distributions = distributions_dashboard(df)
+pop_confiance = population_label(df, "confiance_ia", filtres)
+if afficher_population(pop_confiance):
+    st.altair_chart(
+        fig_distribution(distributions["confiance"], "modalite", "Confiance dans les réponses d'IA",
+                         filtres.zone, f"Stack Overflow Developer Survey {filtres.annee}", COULEURS_TRUST),
+        width="stretch", alt="Distribution des réponses valides sur la confiance dans les réponses IA",
+    )
+else:
+    st.warning("Distribution de confiance masquée : moins de 30 réponses valides dans cette population.")
+
+st.subheader("Repères complémentaires")
+col_usage, col_sources = st.columns(2)
+with col_usage:
+    pop_usage = population_label(df, "usage_ia", filtres)
+    if afficher_population(pop_usage):
+        st.altair_chart(
+            fig_distribution(distributions["frequence"], "modalite", "Fréquence des assistants de code au travail",
+                             filtres.zone, f"Stack Overflow Developer Survey {filtres.annee}"),
+            width="stretch", alt="Répartition des fréquences d'usage des assistants de code",
+        )
+    else:
+        st.warning("Fréquence masquée : moins de 30 réponses AIFreq_1 valides.")
+with col_sources:
+    pop_sources = population_label(df, "importance_sources", filtres)
+    if afficher_population(pop_sources):
+        st.altair_chart(
+            fig_distribution(distributions["sources"], "modalite", "Importance de l'attribution des sources",
+                             filtres.zone, f"Stack Overflow Developer Survey {filtres.annee}"),
+            width="stretch", alt="Importance déclarée de l'attribution des sources dans les réponses IA",
+        )
+    else:
+        st.warning("Importance des sources masquée : moins de 30 réponses valides.")
+
+st.subheader("Synthèse pour l'ESN")
+observations = []
+for cle, sujet in [
+    ("quotidien", "des réponses valides à AIFreq_1 indiquent un usage quotidien des assistants de code"),
+    ("confiance_verifiable", "des réponses valides à AITrust expriment la confiance si le résultat est facilement vérifiable"),
+    ("sources_importantes", "des réponses valides à KnowledgeSourceAI jugent l'attribution des sources importante ou très importante"),
+]:
+    part, n, affiche = indicateurs[cle]
+    if affiche:
+        observations.append(f"{part:.1%} (n = {n:,}) {sujet}".replace(",", " "))
+constat = "; ".join(observations) if observations else "les effectifs valides sont insuffisants pour présenter les taux de la sélection."
+st.markdown(
+    f"- **Constat :** dans la sélection affichée, {constat} Les questions ont des dénominateurs distincts.\n"
+    "- **Implication possible :** prévoir des moyens de vérification dans les parcours et l'accompagnement des équipes mérite d'être étudié.\n"
+    "- **Ce que les données ne démontrent pas :** elles n'établissent ni causalité entre vérification et confiance, ni ROI, gains de productivité ou économies ; l'échantillon volontaire ne représente pas tous les développeurs.\n"
+    "- **Recommandation à tester :** piloter des pratiques de vérification adaptées aux tâches, puis mesurer localement leur adoption, leur qualité et leur coût."
+)
+
+st.subheader("Axes d'analyse")
+questions = [
+    ("1 · Adoption et usages", "Quelles équipes et tâches équiper ?", "pages/1_Adoption.py"),
+    ("2 · Outils et modèles", "Quelles solutions présélectionner ?", "pages/2_Outils.py"),
+    ("3 · Confiance et vérification", "Quels mécanismes de contrôle mettre en place ?", "pages/3_Confiance.py"),
+    ("4 · Coûts, gouvernance et freins", "Comment encadrer le déploiement ?", "pages/4_Couts.py"),
+]
+colonnes = st.columns(4, border=True)
+for colonne, (titre, question, page) in zip(colonnes, questions):
+    with colonne:
+        st.markdown(f"**{titre}**")
+        st.caption(question)
+        st.page_link(page, label="Ouvrir cet axe", width="stretch")
 
 st.divider()
-st.caption("Répondants volontaires à une enquête en ligne de Stack Overflow : ce ne sont pas « les développeurs "
-           "français ». Méthode, biais et harmonisation 2025 : page Méthode.")
-st.page_link("pages/5_Methode.py", label="Méthode", icon="📐")
+st.caption(
+    "Source : enquête volontaire Stack Overflow Developer Survey 2026. Les indicateurs sont descriptifs "
+    "et soumis aux réponses valides propres à chaque question. Le seuil de 30 est un garde-fou de conception, "
+    "pas une garantie de représentativité."
+)
+st.page_link("pages/5_Methode.py", label="Consulter la méthode", icon=":material/straighten:")
