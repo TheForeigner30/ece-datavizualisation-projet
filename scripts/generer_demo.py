@@ -12,8 +12,10 @@ import numpy as np
 import pandas as pd
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-from src.analyse.axe_1 import ORDRE_USAGE  # noqa: E402
-from src.analyse.axe_3 import VERIFICATION  # noqa: E402
+from src.analyse.axe_1 import ORDRE_TEMPS  # noqa: E402
+from src.analyse.axe_3 import ORDRE_CONFIANCE  # noqa: E402
+from src.analyse.axe_4 import N_EVITE_PAS  # noqa: E402
+from src.chargement import FREQUENCES, NON_UTILISATEUR  # noqa: E402
 from src.config import COLONNES, DOSSIER_DEMO  # noqa: E402
 
 PAYS = ["France", "Germany", "United States of America", "India", "United Kingdom of Great Britain and Northern Ireland",
@@ -23,13 +25,17 @@ ROLES = ["Developer, full-stack", "Developer, back-end", "Developer, front-end",
 TAILLES = ["2 to 9 employees", "10 to 99 employees", "100 to 999 employees", "1,000 to 4,999 employees",
            "5,000 or more employees"]
 SECTEURS = ["Software Development", "Fintech", "Banking/Financial Services", "Healthcare", "Government"]
-CONFIANCE = ["Highly trust", "Somewhat trust", "Neither trust nor distrust", "Somewhat distrust", "Highly distrust"]
+TYPES = ["AI coding assistants or coding agents", "General-purpose AI chat tools",
+         "AI agents or automated workflows", "Internal AI tools built by my company"]
 TACHES = ["Writing code", "Debugging", "Writing tests", "Documenting code", "Learning a codebase", "Code review"]
 OUTILS = ["Claude Code", "GitHub Copilot", "Cursor", "ChatGPT", "Gemini Code Assist", "Codex", "Windsurf"]
 MODELES = ["Claude", "GPT", "Gemini", "Mistral", "Llama", "DeepSeek"]
-CONDITIONS = [VERIFICATION, "When sources are cited", "For low-stakes tasks", "When reviewed by a colleague"]
-FREINS = ["Security and privacy", "Output quality", "Compliance", "Price", "Lack of company policy"]
-CRITERES = ["Output quality", "Cost", "Speed", "Data privacy", "Context size"]
+CONDITIONS = ["It is recent or clearly up to date", "It comes from an official or trusted source",
+              "It includes sources, citations, links, or supporting evidence", "I know who created or owns it"]
+FREINS = [N_EVITE_PAS, "Concern over losing job skills or training an AI to replace you",
+          "Moral or ethical concerns", "Issues with privacy or security", "Environmental concerns"]
+CRITERES = ["The tool produces useful and accurate results", "The tool meets security, privacy requirements",
+            "The price is acceptable for the value it provides", "The tool meets legal or compliance requirements"]
 
 
 def choix_multiples(rng, options, n, p=0.4):
@@ -42,7 +48,8 @@ def choix_multiples(rng, options, n, p=0.4):
 
 def generer(annee: int, n: int, graine: int) -> pd.DataFrame:
     rng = np.random.default_rng(graine)
-    usage = rng.choice(ORDRE_USAGE, n, p=[0.45, 0.2, 0.12, 0.1, 0.13])
+    types = choix_multiples(rng, TYPES, n, 0.55)
+    usage = [NON_UTILISATEUR if pd.isna(x) else x for x in types]
     df = pd.DataFrame({
         "id": np.arange(1, n + 1),
         "pays": rng.choice(PAYS, n, p=POIDS_PAYS),
@@ -52,15 +59,20 @@ def generer(annee: int, n: int, graine: int) -> pd.DataFrame:
         "secteur": rng.choice(SECTEURS, n),
         "usage_ia": usage,
         "sentiment_ia": rng.choice(["Very favorable", "Favorable", "Indifferent", "Unfavorable"], n),
-        "confiance_ia": rng.choice(CONFIANCE, n, p=[0.05, 0.3, 0.25, 0.25, 0.15]),
+        "confiance_ia": rng.choice(ORDRE_CONFIANCE, n, p=[0.07, 0.16, 0.48, 0.16, 0.12, 0.01]),
         "taches_ia": choix_multiples(rng, TACHES, n),
         "outils_utilises": choix_multiples(rng, OUTILS, n, 0.35),
         "outils_voulus": choix_multiples(rng, OUTILS, n, 0.3),
         "modeles_utilises": choix_multiples(rng, MODELES, n, 0.35),
         "conditions_confiance": choix_multiples(rng, CONDITIONS, n, 0.45),
-        "freins_ia": choix_multiples(rng, FREINS, n, 0.35),
+        "freins_ia": rng.choice(FREINS, n, p=[0.42, 0.17, 0.16, 0.15, 0.10]),
         "criteres_modele": choix_multiples(rng, CRITERES, n, 0.4),
     })
+    for i, col in enumerate(["freq_codage", "freq_chat", "freq_agents", "freq_interne"]):
+        utilise = df["usage_ia"].str.contains(TYPES[i], regex=False)
+        df[col] = np.where(utilise, rng.choice(FREQUENCES, n, p=[0.7, 0.2, 0.1]), None)
+    quotidien = df[["freq_codage", "freq_chat", "freq_agents", "freq_interne"]].eq("Daily").any(axis=1)
+    df["temps_quotidien"] = np.where(quotidien, rng.choice(ORDRE_TEMPS, n), None)
     # Attrition de fin d'enquête : environ la moitié ne répond pas aux questions IA.
     for col in ["taches_ia", "outils_utilises", "outils_voulus", "modeles_utilises", "conditions_confiance",
                 "freins_ia", "criteres_modele", "confiance_ia"]:
