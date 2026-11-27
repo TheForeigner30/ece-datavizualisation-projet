@@ -2,30 +2,47 @@
 
 import pandas as pd
 
-from src.analyse.axe_1 import ORDRE_USAGE
-from src.analyse.commun import part_par_groupe, parts_choix_multiples
+from src.chargement import FREQUENCES
+from src.analyse.commun import part_par_groupe, part_parmi, parts_choix_multiples, repartition
 
-# Libellés 2025 de la question de confiance, à confirmer pour 2026.
-CONFIANT = ["Highly trust", "Somewhat trust"]
+# Libellés 2026 de AITrust (choix unique).
+VERIFICATION = "I trust it when I can easily verify the output"
+CONFIANT = [
+    "I trust it for many tasks, including important work decisions",
+    "I trust it for many tasks, but not important work decisions",
+]
+ORDRE_CONFIANCE = [
+    "I trust it for many tasks, including important work decisions",
+    "I trust it for many tasks, but not important work decisions",
+    "I trust it when I can easily verify the output",
+    "I trust it for low-risk work tasks only",
+    "I do not trust it for most work tasks",
+    "Not sure / I do not use AI tools",
+]
 
-# Modalité « je ne fais confiance que si je peux vérifier » : libellé À REMPLACER
-# par le libellé exact lu dans le CSV 2026.
-VERIFICATION = "Only if I can verify the output"
 
-
-def conditions_confiance(df: pd.DataFrame, top: int = 10) -> pd.DataFrame:
-    """Vue 3a : conditions de confiance (choix multiples)."""
-    return parts_choix_multiples(df, "conditions_confiance", top=top)
+def niveaux_confiance(df: pd.DataFrame) -> pd.DataFrame:
+    """Vue 3a : répartition des niveaux de confiance dans l'IA (AITrust, somme = 100 %)."""
+    return repartition(df, "confiance_ia", ordre=ORDRE_CONFIANCE)
 
 
 def part_confiance_conditionnelle(df: pd.DataFrame) -> float:
-    """Indicateur du tableau de bord : part qui ne fait confiance qu'en vérifiant."""
-    parts = parts_choix_multiples(df, "conditions_confiance").set_index("modalite")["part"]
-    return float(parts.get(VERIFICATION, float("nan")))
+    """Indicateur du tableau de bord : part qui fait confiance à l'IA quand elle peut vérifier."""
+    return part_parmi(df, "confiance_ia", [VERIFICATION])
+
+
+def conditions_confiance(df: pd.DataFrame, top: int = 10) -> pd.DataFrame:
+    """Vue 3c : signaux qui font qu'on se fie à une information de travail (TrustReason).
+
+    Attention : la question porte sur l'information en général, pas sur l'IA.
+    """
+    res = parts_choix_multiples(df, "conditions_confiance")
+    res = res[~res["modalite"].isin(["Not sure", "None of these"])]
+    return res.head(top).reset_index(drop=True)
 
 
 def confiance_selon_usage(df: pd.DataFrame) -> pd.DataFrame:
-    """Vue 3b (figure principale) : part qui fait confiance, par fréquence d'usage."""
-    res = part_par_groupe(df, "usage_ia", "confiance_ia", CONFIANT)
-    ordre = {m: i for i, m in enumerate(ORDRE_USAGE)}
+    """Vue 3b (figure principale) : part qui fait confiance quand elle peut vérifier, par fréquence d'usage."""
+    res = part_par_groupe(df[df["frequence_ia"].isin(FREQUENCES)], "frequence_ia", "confiance_ia", [VERIFICATION])
+    ordre = {f: i for i, f in enumerate(FREQUENCES)}
     return res.sort_values("groupe", key=lambda s: s.map(ordre)).reset_index(drop=True)
