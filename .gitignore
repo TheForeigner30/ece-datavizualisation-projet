@@ -1,0 +1,16 @@
+# Données : jamais versionnées (sauf la table d'harmonisation)
+data/*
+!data/harmonisation.csv
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+.pytest_cache/
+
+# Notebooks
+.ipynb_checkpoints/
+
+# Streamlit
+.streamlit/secrets.toml
