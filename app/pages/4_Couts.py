@@ -23,23 +23,25 @@ secteurs = sorted(df["secteur"].dropna().unique()) if "secteur" in df else []
 choix = st.multiselect("Secteurs (vide = tous)", secteurs, key=cle_axe(4, "secteurs"))
 df = df[df["secteur"].isin(choix)] if choix else df
 
-# 4a – Freins
+# 4a – Raisons d'éviter l'IA (AIAvoid)
 if afficher_population(population_label(df, "freins_ia", filtres)):
-    st.plotly_chart(barres(axe_4.freins(df), "Freins à l'adoption de l'IA"), use_container_width=True)
+    st.metric("N'évitent pas l'IA au travail", f"{axe_4.part_evite_pas(df):.0%}")
+    st.plotly_chart(barres(axe_4.freins(df), "Raisons d'éviter l'IA au travail"), use_container_width=True)
+    st.caption("Part de tous les répondants à la question, y compris ceux qui n'évitent pas l'IA.")
 
 # 4b – Freins par taille d'entreprise (carte de chaleur)
-st.subheader("Les freins selon la taille d'entreprise")
+st.subheader("Les raisons d'éviter l'IA selon la taille d'entreprise")
 par_taille = axe_4.freins_par_taille(df)
 if not par_taille.empty:
     table = par_taille.pivot(index="modalite", columns="taille", values="part")
     fig = px.imshow(table, text_auto=".0%", color_continuous_scale="Blues", aspect="auto",
-                    title="Part des répondants citant chaque frein")
+                    title="Part citant chaque raison d'éviter l'IA, par taille d'entreprise")
     fig.update_layout(coloraxis_showscale=False, xaxis_title=None, yaxis_title=None)
     st.plotly_chart(fig, use_container_width=True)
     effectifs = par_taille.drop_duplicates("taille").set_index("taille")["n_taille"]
     st.caption("n par taille : " + " · ".join(f"{t} : {n}" for t, n in effectifs.items()))
 
 # 4c – Critères de choix d'un modèle
-st.subheader("Ce qui décide l'achat")
+st.subheader("Ce qui décide l'adoption d'un outil")
 if afficher_population(population_label(df, "criteres_modele", filtres)):
-    st.plotly_chart(barres(axe_4.criteres_modele(df), "Critères de choix d'un modèle"), use_container_width=True)
+    st.plotly_chart(barres(axe_4.criteres_modele(df), "Facteurs qui comptent pour adopter ou garder un outil d'IA"), use_container_width=True)
