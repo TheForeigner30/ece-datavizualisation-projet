@@ -1,35 +1,58 @@
-"""Télécharge le jeu de données Stack Overflow d'une année dans data/raw/<année>/.
+"""Télécharge les deux CSV officiels 2026 dans data/raw/2026/.
 
 Usage : python scripts/telecharger.py --annee 2026
-(et --annee 2025 pour la comparaison). L'URL suit le schéma des années
-précédentes : à vérifier sur https://survey.stackoverflow.co si le
-téléchargement échoue, et à corriger dans URL_MODELE.
+Les fichiers sont stockés avec Git LFS dans StackExchange/Survey ; l'URL
+media.githubusercontent.com sert leur contenu, contrairement à raw.githubusercontent.com.
 """
 
 import argparse
-import io
+import hashlib
 import sys
 import urllib.request
-import zipfile
 from pathlib import Path
 
 RACINE = Path(__file__).resolve().parent.parent
-URL_MODELE = "https://survey.stackoverflow.co/datasets/stack-overflow-developer-survey-{annee}.zip"
-A_GARDER = ("survey_results_public.csv", "survey_results_schema.csv")
+BASE = "https://media.githubusercontent.com/media/StackExchange/Survey/main/packages/archive/2026"
+FICHIERS = {
+    "survey_results_public.csv": (122407316, "ad520b4d5d71f240141e63f0d6f81a3b1898cbdc69efe9ea985496533b15fc2c"),
+    "survey_results_schema.csv": (93937, "0892967cacdac5cdd1a7668de6f5edd8947bcc0ab204b7ec3e2d81084eb00b63"),
+}
+
+
+def verifier(chemin: Path, taille: int, empreinte: str) -> bool:
+    """Vérifie taille et SHA-256 du contenu réel, jamais un pointeur LFS."""
+    if not chemin.is_file() or chemin.stat().st_size != taille:
+        return False
+    h = hashlib.sha256()
+    with chemin.open("rb") as fichier:
+        for bloc in iter(lambda: fichier.read(1024 * 1024), b""):
+            h.update(bloc)
+    return h.hexdigest() == empreinte
 
 
 def telecharger(annee: int) -> Path:
-    cible = RACINE / "data" / "raw" / str(annee)
+    if annee != 2026:
+        raise ValueError("Seule l'archive 2026 a été validée ; 2025 est désactivé.")
+    cible = RACINE / "data" / "raw" / "2026"
     cible.mkdir(parents=True, exist_ok=True)
-    url = URL_MODELE.format(annee=annee)
-    print(f"Téléchargement de {url} …")
-    with urllib.request.urlopen(url) as reponse:
-        contenu = reponse.read()
-    with zipfile.ZipFile(io.BytesIO(contenu)) as archive:
-        for nom in archive.namelist():
-            if Path(nom).name in A_GARDER:
-                (cible / Path(nom).name).write_bytes(archive.read(nom))
-                print(f"  -> {cible / Path(nom).name}")
+    for nom, (taille, empreinte) in FICHIERS.items():
+        destination = cible / nom
+        if verifier(destination, taille, empreinte):
+            print(f"Déjà vérifié : {destination}")
+            continue
+        url = f"{BASE}/{nom}"
+        provisoire = destination.with_suffix(".csv.part")
+        print(f"Téléchargement de {url} …")
+        try:
+            with urllib.request.urlopen(url) as reponse, provisoire.open("wb") as sortie:
+                while bloc := reponse.read(1024 * 1024):
+                    sortie.write(bloc)
+            if not verifier(provisoire, taille, empreinte):
+                raise ValueError(f"Taille ou SHA-256 incorrect pour {nom} ; possible pointeur Git LFS")
+            provisoire.replace(destination)
+            print(f"Vérifié : {destination} ({taille} octets)")
+        finally:
+            provisoire.unlink(missing_ok=True)
     return cible
 
 
@@ -39,6 +62,5 @@ if __name__ == "__main__":
     args = parseur.parse_args()
     try:
         telecharger(args.annee)
-    except Exception as erreur:  # message clair plutôt qu'une trace
-        sys.exit(f"Échec du téléchargement : {erreur}\nTéléchargez le zip à la main et "
-                 f"placez survey_results_public.csv dans data/raw/{args.annee}/.")
+    except Exception as erreur:
+        sys.exit(f"Échec du téléchargement : {erreur}")

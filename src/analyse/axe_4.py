@@ -2,18 +2,20 @@
 
 import pandas as pd
 
-from src.analyse.commun import parts_choix_multiples
+from src.analyse.commun import parts_choix_multiples, repartition
+
+SANS_FREIN = "I do not avoid using AI at work or school"
 
 
 def freins(df: pd.DataFrame, top: int = 10) -> pd.DataFrame:
-    """Vue 4a : freins à l'adoption (choix multiples)."""
-    return parts_choix_multiples(df, "freins_ia", top=top)
+    """Raison principale d'évitement (AIAvoid, choix unique)."""
+    return repartition(df, "freins_ia").query("modalite != @SANS_FREIN").head(top)
 
 
 def premier_frein(df: pd.DataFrame) -> str | None:
     """Indicateur du tableau de bord : frein le plus cité."""
     res = freins(df, top=1)
-    return None if res.empty else str(res.loc[0, "modalite"])
+    return None if res.empty else str(res.iloc[0]["modalite"])
 
 
 def freins_par_taille(df: pd.DataFrame, top: int = 6) -> pd.DataFrame:
@@ -21,7 +23,7 @@ def freins_par_taille(df: pd.DataFrame, top: int = 6) -> pd.DataFrame:
     principaux = freins(df, top=top)["modalite"].tolist()
     morceaux = []
     for taille, sous in df.dropna(subset=["taille_entreprise"]).groupby("taille_entreprise"):
-        parts = parts_choix_multiples(sous, "freins_ia")
+        parts = freins(sous)
         parts = parts[parts["modalite"].isin(principaux)]
         morceaux.append(parts.assign(taille=taille, n_taille=int(sous["freins_ia"].notna().sum())))
     if not morceaux:
@@ -31,4 +33,6 @@ def freins_par_taille(df: pd.DataFrame, top: int = 6) -> pd.DataFrame:
 
 def criteres_modele(df: pd.DataFrame, top: int = 10) -> pd.DataFrame:
     """Vue 4c : critères de choix d'un modèle (qualité, coût…)."""
+    if "criteres_modele" not in df:
+        return pd.DataFrame(columns=["modalite", "n", "part"])
     return parts_choix_multiples(df, "criteres_modele", top=top)

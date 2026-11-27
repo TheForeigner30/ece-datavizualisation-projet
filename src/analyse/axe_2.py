@@ -24,4 +24,6 @@ def utilise_contre_voulu(df: pd.DataFrame, top: int = 10) -> pd.DataFrame:
 
 def modeles(df: pd.DataFrame, top: int = 10) -> pd.DataFrame:
     """Vue 2c (base) : modèles utilisés ; la comparaison 2025 passe par l'harmonisation."""
+    if "modeles_utilises" not in df:
+        return pd.DataFrame(columns=["modalite", "n", "part"])
     return parts_choix_multiples(df, "modeles_utilises", top=top)

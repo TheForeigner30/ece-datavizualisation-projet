@@ -1,6 +1,5 @@
 """Définition de la population et étiquette « qui, quelle année, combien » de chaque figure."""
 
-import re
 from dataclasses import dataclass, field
 
 import pandas as pd
@@ -42,8 +41,7 @@ def appliquer_filtres(df: pd.DataFrame, filtres: Filtres) -> pd.DataFrame:
     if pays is not None and "pays" in df:
         masque &= df["pays"].isin(pays)
     if filtres.roles and "role" in df:
-        motif = "|".join(re.escape(r) for r in filtres.roles)
-        masque &= df["role"].fillna("").str.contains(motif, regex=True)
+        masque &= df["role"].isin(filtres.roles)
     if filtres.experience and "experience_annees" in df:
         masque &= tranche_experience(df["experience_annees"]).isin(filtres.experience)
     return df[masque]
@@ -65,7 +63,7 @@ def population_label(df: pd.DataFrame, colonne: str, filtres: Filtres, annee: in
     detail = f" ({' ; '.join(precisions)})" if precisions else ""
     n_texte = f"{n:,}".replace(",", " ")
     texte = (
-        f"Développeurs volontaires répondant à l'enquête Stack Overflow {annee}, "
+        f"Répondants volontaires à l'enquête Stack Overflow {annee}, "
         f"{filtres.zone}{detail}, n = {n_texte} ayant répondu à la question"
     )
     if n < N_MASQUE:

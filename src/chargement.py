@@ -38,7 +38,7 @@ def charger_enquete(chemin: Path) -> pd.DataFrame:
 
 
 def experience_en_annees(serie: pd.Series) -> pd.Series:
-    """Convertit YearsCode en nombre ('Less than 1 year' -> 0, 'More than 50 years' -> 51)."""
+    """Convertit une durée d'expérience en années numériques (WorkExp en 2026)."""
     remplacements = {"Less than 1 year": "0", "More than 50 years": "51"}
     return pd.to_numeric(serie.replace(remplacements), errors="coerce")
 
