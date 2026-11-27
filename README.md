@@ -3,27 +3,27 @@
 Application Streamlit construite sur l'enquête Stack Overflow 2026 pour une ESN qui équipe ses
 développeurs d'assistants de code.
 
-**Message :** les développeurs ont adopté l'IA, mais ne lui font confiance que s'ils peuvent vérifier :
-équiper sans outiller la vérification, c'est payer pour un outil sous-utilisé.
+**Constat 2026 :** 48,0 % des répondants à la question de confiance font confiance aux réponses IA
+lorsqu'ils peuvent facilement les vérifier. Voir [l'audit des données](docs/audit_2026.md).
 
 ## Lancer l'application depuis un clone frais
 
 ```bash
 git clone <url-du-depot>
 cd <dossier-du-depot>
-python -m venv .venv
-source .venv/bin/activate          # Windows : .venv\Scripts\activate
-pip install -r requirements.txt
-
-python scripts/telecharger.py --annee 2026   # enquête réelle dans data/raw/2026/
-python scripts/telecharger.py --annee 2025   # facultatif, pour la comparaison
-streamlit run app/Accueil.py
+uv sync --locked                    # Python 3.12, dépendances figées dans uv.lock
+uv run python scripts/telecharger.py --annee 2026
+uv run streamlit run app/Accueil.py
 ```
 
-Sans connexion ou en attendant le vrai fichier, `python scripts/generer_demo.py` crée des données
-**factices** dans `data/demo/` ; l'app les utilise alors et l'affiche dans un bandeau.
+Le CSV réel et son schéma sont téléchargés dans `data/raw/2026/`, qui est ignoré par Git.
+Le script `scripts/generer_demo.py` produit des données **factices** et ne sert pas à l'audit.
+La sélection 2025 est désactivée tant que les correspondances ne sont pas validées.
 
-Tests : `pytest`
+Les décisions du dashboard collectif, dont les dénominateurs et filtres, figurent dans
+[DECISIONS.md](DECISIONS.md).
+
+Tests : `uv run pytest`.
 
 ## Organisation
 
@@ -32,7 +32,7 @@ Tests : `pytest`
 | `src/` | Toute l'analyse, sans Streamlit : chargement, population, une fonction par vue |
 | `app/` | L'interface : cache, filtres en session, accueil, une page par axe, page Méthode |
 | `tests/` | Tests des fonctions de `src/` |
-| `docs/` | Architecture et harmonisation 2025 → 2026 |
+| `docs/` | Architecture, audit 2026 et harmonisation en attente |
 | `notebooks/` | Explorations, une par membre |
 | `scripts/` | Téléchargement des données et données de démonstration |
 
@@ -47,8 +47,8 @@ Détails : [docs/architecture.md](docs/architecture.md).
 | M3 | `app/donnees.py`, `app/filtres.py`, `tests/` | Confiance (`axe-3`) |
 | M4 | `app/Accueil.py`, `src/analyse/commun.py`, page Méthode, `docs/architecture.md` | Coûts et freins (`axe-4`) |
 
-## À faire en premier
+## Limites connues
 
-Les noms de colonnes et les libellés de réponse viennent des enquêtes précédentes. Chacun vérifie ceux
-de son axe dans le CSV 2026 et les corrige dans `src/config.py` (colonnes) ou en tête de
-`src/analyse/axe_n.py` (libellés).
+`AIFreq_1` mesure la fréquence des assistants de code uniquement ; `AITrust` est un choix unique.
+Les vues non comparables à 2025 restent désactivées ou masquées. Les détails figurent dans
+[docs/audit_2026.md](docs/audit_2026.md).
