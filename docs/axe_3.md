@@ -48,3 +48,7 @@ Ces résultats répondent à la question métier de façon opérationnelle : une
 1. Distribution AITrust par expérience.
 2. Classement AIWorkNext, avec « Use as-is » mis en évidence.
 3. Heatmap AITrust × AIWorkNext avec dénominateur par ligne.
+
+## Améliorations visuelles P06
+
+Les quatre figures utilisent désormais des libellés français courts, des pourcentages à une décimale, des effectifs dans les libellés ou infobulles et des hauteurs adaptées au nombre de groupes. La heatmap emploie une échelle fixe 0–100 % et des annotations directement dans les cellules. Une comparaison ciblée ajoute les écarts entre le groupe « confiance si vérifiable » et les autres profils sur quatre pratiques, avec masquage indépendant sous 30 répondants. Les interprétations et décisions métier suivent la population filtrée et rappellent le caractère descriptif des associations.
