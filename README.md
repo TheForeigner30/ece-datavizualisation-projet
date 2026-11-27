@@ -8,6 +8,8 @@ lorsqu'ils peuvent facilement les vérifier. Voir [l'audit des données](docs/au
 
 ## Lancer l'application depuis un clone frais
 
+Installer `uv` au préalable avec la méthode officielle de votre système (par exemple `curl -LsSf https://astral.sh/uv/install.sh | sh`). Pour récupérer une branche : `git fetch origin && git switch <branche>`.
+
 ```bash
 git clone <url-du-depot>
 cd <dossier-du-depot>
