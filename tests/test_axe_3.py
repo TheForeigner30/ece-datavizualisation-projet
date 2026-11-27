@@ -1,4 +1,5 @@
 import pandas as pd
+from pathlib import Path
 
 from src.analyse import axe_3
 
@@ -28,3 +29,9 @@ def test_sources_order_and_empty():
     df = pd.DataFrame({"importance_sources": ["Important", "Very important", None]})
     assert axe_3.repartition_sources(df).modalite.tolist() == ["Very important", "Important"]
     assert axe_3.repartition_sources(pd.DataFrame({"importance_sources": [None]})).empty
+
+
+def test_comparison_spec_is_grouped_not_stacked():
+    source = Path(__file__).parents[1].joinpath("app/pages/3_Confiance.py").read_text()
+    assert 'stack=None' in source
+    assert 'yOffset=alt.YOffset("groupe:N"' in source

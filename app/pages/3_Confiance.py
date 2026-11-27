@@ -4,7 +4,7 @@ import pandas as pd
 import streamlit as st
 
 import donnees
-from affichage import afficher_population, bandeau_demo, cartes_kpi, fig_distribution
+from affichage import afficher_population, bandeau_demo, cartes_kpi
 from filtres import barre_filtres, cle_axe
 from src.analyse import axe_3
 from src.population import population_label
@@ -58,13 +58,13 @@ else:
     freq_labels = {"Daily": "Quotidienne", "Weekly": "Hebdomadaire", "Monthly or Infrequent": "Mensuelle ou occasionnelle"}
     dist["groupe_libelle"] = dist["groupe"].map(freq_labels).fillna(dist["groupe"]) + " (n = " + dist["groupe_n"].astype(str) + ")"
     base = alt.Chart(dist)
-    bars = base.mark_bar().encode(
+    bars = base.mark_bar(size=42).encode(
         x=alt.X("sum(part):Q", stack="normalize", title="Part des réponses valides", axis=alt.Axis(format=".0%", values=[0, .2, .4, .6, .8, 1])),
-        y=alt.Y("groupe_libelle:N", title=None, sort=alt.SortField("groupe", order="ascending")),
+        y=alt.Y("groupe_libelle:N", title=None, sort=alt.SortField("groupe", order="ascending"), scale=alt.Scale(paddingInner=0.18, paddingOuter=0.12)),
         color=alt.Color("libelle:N", title="Condition de confiance", scale=alt.Scale(domain=list(axe_3.TRADUCTIONS_CONFIANCE.values()), range=["#2563EB", "#55A8C8", "#75B7A1", "#2F6B55", "#E07A5F", "#929AA3"])),
         tooltip=["groupe", "libelle", alt.Tooltip("n:Q", title="Répondants"), alt.Tooltip("part:Q", format=".1%"), alt.Tooltip("groupe_n:Q", title="n groupe")],
     )
-    st.altair_chart(bars.properties(height=max(220, 52 * dist.groupe.nunique()), title="AITrust par groupe · parts sur les réponses valides").configure_axis(labelLimit=0, labelLineHeight=16).configure_legend(orient="bottom", labelLimit=0), width="stretch")
+    st.altair_chart(bars.properties(height=max(280, 72 * dist.groupe.nunique()), title="AITrust par groupe · parts sur les réponses valides").configure_axis(labelLimit=0, labelLineHeight=16, labelOverlap=False).configure_legend(orient="bottom", columns=2, labelLimit=0), width="stretch")
 st.caption("Les modalités originales restent disponibles dans les données ; les libellés français facilitent la lecture. Source : Stack Overflow Developer Survey 2026.")
 st.info("**Décision ESN :** dimensionner l'accompagnement et les contrôles selon les profils observés, sans supposer qu'une tranche d'expérience détermine la confiance.", icon=":material/insights:")
 
@@ -75,7 +75,7 @@ if afficher_population(population_label(df, "verification_ia", filtres)) and not
     verif["etiquette"] = verif["n"].astype(int).astype(str) + "/" + str(nv) + " · " + verif["part"].map(lambda x: f"{x:.1%}")
     chart = alt.Chart(verif).mark_bar().encode(
         x=alt.X("part:Q", title="Part des répondants valides", scale=alt.Scale(domain=[0, 1]), axis=alt.Axis(format=".0%", values=[0, .2, .4, .6, .8, 1], grid=False)),
-        y=alt.Y("libelle:N", title=None, sort=None, axis=alt.Axis(labelLimit=0, labelLineHeight=16)),
+        y=alt.Y("libelle:N", title=None, sort=alt.SortField("part", order="descending"), axis=alt.Axis(labelLimit=0, labelLineHeight=16, labelOverlap=False)),
         color=alt.condition(alt.datum.modalite == "Use as-is", alt.value("#E07A5F"), alt.value("#2563EB")),
         tooltip=["modalite", alt.Tooltip("n:Q", title="Numérateur"), alt.Tooltip("denominateur:Q", title="Dénominateur"), alt.Tooltip("part:Q", format=".1%")],
     )
@@ -94,17 +94,18 @@ else:
     heat["ligne"] = heat["confiance"].map(axe_3.TRADUCTIONS_CONFIANCE) + " (n = " + heat["denominateur"].astype(str) + ")"
     heat["colonne"] = heat["verification"].map(axe_3.TRADUCTIONS_VERIFICATION)
     base = alt.Chart(heat)
-    rect = base.mark_rect().encode(x=alt.X("colonne:N", sort=list(axe_3.TRADUCTIONS_VERIFICATION.values()), title=None, axis=alt.Axis(labelAngle=0, labelLimit=0, labelLineHeight=15)), y=alt.Y("ligne:N", sort=list(axe_3.TRADUCTIONS_CONFIANCE.values()), title=None, axis=alt.Axis(labelLimit=0, labelLineHeight=16)), color=alt.Color("part:Q", title="Part", scale=alt.Scale(domain=[0, 1], range=["#F2F6FF", "#174A8B"])), tooltip=["confiance", "verification", alt.Tooltip("n:Q", title="Numérateur"), alt.Tooltip("denominateur:Q", title="Dénominateur"), alt.Tooltip("part:Q", format=".1%")])
+    rect = base.mark_rect().encode(x=alt.X("colonne:N", sort=list(axe_3.TRADUCTIONS_VERIFICATION.values()), title=None, axis=alt.Axis(labelAngle=0, labelLimit=0, labelLineHeight=15, labelOverlap=False)), y=alt.Y("ligne:N", sort=list(axe_3.TRADUCTIONS_CONFIANCE.values()), title=None, axis=alt.Axis(labelLimit=0, labelLineHeight=16, labelOverlap=False)), color=alt.Color("part:Q", title="Part", scale=alt.Scale(domain=[0, 1], range=["#F2F6FF", "#174A8B"]), legend=alt.Legend(format=".0%", values=[0, .2, .4, .6, .8, 1])), tooltip=["confiance", "verification", alt.Tooltip("n:Q", title="Numérateur"), alt.Tooltip("denominateur:Q", title="Dénominateur"), alt.Tooltip("part:Q", format=".1%")])
     text = base.mark_text(fontSize=12).encode(x="colonne:N", y="ligne:N", text=alt.Text("part:Q", format=".1%"), color=alt.condition("datum.part > 0.5", alt.value("white"), alt.value("#253047")))
-    st.altair_chart((rect + text).properties(height=max(320, 48 * heat.ligne.nunique()), title="Part de chaque pratique par condition de confiance"), width="stretch")
+    st.altair_chart((rect + text).properties(height=max(420, 64 * heat.ligne.nunique()), title="Part de chaque pratique par condition de confiance").configure_axis(labelOverlap=False), width="stretch")
 st.caption("Chaque cellule utilise comme dénominateur les répondants du groupe AITrust ayant répondu aux deux questions. Association descriptive, sans causalité.")
 
 comparaison, exclus_comparaison = axe_3.comparaison_confiance_verification(df)
 if not comparaison.empty:
     comparaison["libelle"] = comparaison["action"].map(axe_3.TRADUCTIONS_VERIFICATION)
     comparaison["etiquette"] = comparaison["ecart_points"].map(lambda x: f"{x:+.1f} pts")
-    comp = alt.Chart(comparaison).mark_bar().encode(x=alt.X("part:Q", title="Part des répondants du groupe", scale=alt.Scale(domain=[0, 1]), axis=alt.Axis(format=".0%", grid=False)), y=alt.Y("libelle:N", title=None), color=alt.Color("groupe:N", title=None, scale=alt.Scale(domain=["Confiance si vérifiable", "Autres profils"], range=["#2563EB", "#B7C2D0"])), tooltip=["groupe", "action", alt.Tooltip("n:Q", title="Numérateur"), alt.Tooltip("denominateur:Q", title="Dénominateur"), alt.Tooltip("part:Q", format=".1%"), alt.Tooltip("ecart_points:Q", format="+.1f")])
-    st.altair_chart(comp.properties(height=190, title="Comparaison ciblée · écart calculé avant arrondi"), width="stretch")
+    comp = alt.Chart(comparaison).mark_bar().encode(x=alt.X("part:Q", title="Part des répondants du groupe", stack=None, scale=alt.Scale(domain=[0, 1]), axis=alt.Axis(format=".0%", values=[0, .2, .4, .6, .8, 1], grid=False)), y=alt.Y("libelle:N", title=None, axis=alt.Axis(labelLimit=0, labelOverlap=False)), yOffset=alt.YOffset("groupe:N", sort=["Confiance si vérifiable", "Autres profils"]), color=alt.Color("groupe:N", title=None, scale=alt.Scale(domain=["Confiance si vérifiable", "Autres profils"], range=["#2563EB", "#B7C2D0"])), tooltip=["groupe", "action", alt.Tooltip("n:Q", title="Numérateur"), alt.Tooltip("denominateur:Q", title="Dénominateur"), alt.Tooltip("part:Q", format=".1%"), alt.Tooltip("ecart_points:Q", format="+.1f")])
+    comp_text = alt.Chart(comparaison).mark_text(align="left", dx=4).encode(x=alt.X("part:Q", stack=None), y=alt.Y("libelle:N"), yOffset=alt.YOffset("groupe:N", sort=["Confiance si vérifiable", "Autres profils"]), text=alt.Text("part:Q", format=".1%"), color=alt.value("#253047"))
+    st.altair_chart((comp + comp_text).properties(height=260, title="Comparaison ciblée · barres groupées, écart calculé avant arrondi").configure_legend(orient="bottom", columns=2), width="stretch")
     max_row = comparaison.loc[comparaison["ecart_points"].abs().idxmax()]
     st.markdown(f"**Constat sélectionné :** l'écart le plus marqué concerne « {axe_3.TRADUCTIONS_VERIFICATION[max_row.action]} » ({max_row.ecart_points:+.1f} points). Ce motif éclaire la conception des contrôles, sans établir de causalité.")
 if exclus_comparaison:
@@ -116,7 +117,11 @@ if afficher_population(population_label(df, "importance_sources", filtres)):
     sources_df["libelle"] = sources_df["modalite"].map(axe_3.TRADUCTIONS_SOURCES)
     sources_df["etiquette"] = sources_df["part"].map(lambda x: f"{x:.1%}")
     couleurs = {"Très important": "#2F6B55", "Important": "#55A8C8", "Assez important": "#75B7A1", "Peu important": "#E0A458", "Le moins important": "#929AA3"}
-    st.altair_chart(fig_distribution(sources_df, "libelle", "Importance de l'attribution des sources", f"{filtres.zone} · 2026", "Stack Overflow Developer Survey 2026", couleurs), width="stretch")
+    sources_df["ordre"] = sources_df["modalite"].map({m: i for i, m in enumerate(axe_3.SOURCES)})
+    base = alt.Chart(sources_df)
+    source_bars = base.mark_bar().encode(x=alt.X("part:Q", title="Part des réponses valides", scale=alt.Scale(domain=[0, 1]), axis=alt.Axis(format=".0%", values=[0, .2, .4, .6, .8, 1], grid=False)), y=alt.Y("libelle:N", sort=alt.SortField("ordre"), title=None, axis=alt.Axis(labelLimit=0, labelOverlap=False)), color=alt.Color("libelle:N", scale=alt.Scale(domain=list(couleurs), range=list(couleurs.values())), legend=None), tooltip=["modalite", alt.Tooltip("n:Q", title="Répondants"), alt.Tooltip("part:Q", format=".1%")])
+    source_labels = source_bars.mark_text(align="left", dx=5).encode(text="etiquette:N", color=alt.value("#253047"))
+    st.altair_chart((source_bars + source_labels).properties(height=max(240, 48 * len(sources_df)), title=f"Importance de l'attribution des sources · {filtres.zone} · 2026").configure_axis(labelLimit=0, labelOverlap=False), width="stretch")
     st.caption("La part cumulée « Important » + « Très important » est affichée dans le KPI ; elle peut faciliter la vérification, sans garantir l'exactitude des réponses IA.")
 st.info("**Décision ESN :** conserver les références et la documentation associées aux réponses dans les workflows à risque.", icon=":material/source:")
 

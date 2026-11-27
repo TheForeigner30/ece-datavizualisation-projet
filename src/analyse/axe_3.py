@@ -29,13 +29,13 @@ TRADUCTIONS_CONFIANCE = {
     "Not sure / I do not use AI tools": "Ne sait pas / n'utilise\npas les outils IA",
 }
 TRADUCTIONS_VERIFICATION = {
-    "Run it locally": "Exécuter localement",
-    "Compare against codebase context": "Comparer avec le contexte\ndu code",
-    "Inspect tests/security implications": "Inspecter les tests et\nles implications de sécurité",
-    "Read official docs": "Lire la documentation\nofficielle",
-    "Search Stack Overflow": "Rechercher sur Stack Overflow",
-    "Use as-is": "Utiliser telle quelle",
-    "Ask a coworker": "Demander à un collègue",
+    "Run it locally": "Exécution\nlocale",
+    "Compare against codebase context": "Contexte du\ncode",
+    "Inspect tests/security implications": "Tests et\nsécurité",
+    "Read official docs": "Documentation\nofficielle",
+    "Search Stack Overflow": "Stack\nOverflow",
+    "Use as-is": "Utilisation\ntelle quelle",
+    "Ask a coworker": "Avis d'un\ncollègue",
     "I do not use AI tools.": "Ne pas utiliser\nles outils IA",
 }
 TRADUCTIONS_SOURCES = {
