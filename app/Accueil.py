@@ -19,7 +19,7 @@ df_complet, demo = donnees.enquete(filtres.annee)
 df = donnees.population_courante(filtres)
 
 bandeau_demo(demo)
-st.caption(population_label(df, "usage_ia", filtres).texte)
+st.caption(population_label(df, "frequence_ia", filtres).texte)
 
 st.title("Les développeurs ont adopté l'IA, mais ne lui font confiance que s'ils peuvent vérifier")
 st.markdown("**Pour l'ESN :** équiper sans outiller la vérification, c'est payer pour un outil sous-utilisé.")
@@ -27,15 +27,16 @@ st.markdown("**Pour l'ESN :** équiper sans outiller la vérification, c'est pay
 # Trois indicateurs
 c1, c2, c3 = st.columns(3)
 c1.metric("Utilisent l'IA chaque jour", f"{axe_1.part_quotidiens(df):.0%}")
-c2.metric("Ne font confiance qu'en vérifiant", f"{axe_3.part_confiance_conditionnelle(df):.0%}")
-c3.metric("Premier frein à l'adoption", axe_4.premier_frein(df) or "–")
+c2.metric("Font confiance à l'IA seulement s'ils peuvent vérifier", f"{axe_3.part_confiance_conditionnelle(df):.0%}")
+c3.metric("Première raison d'éviter l'IA", axe_4.premier_frein(df) or "–")
 
 # Figure principale : confiance selon la fréquence d'usage, zone choisie contre Monde
-st.subheader("Plus on utilise l'IA, plus on lui fait confiance… sans cesser de vérifier")
+st.subheader("La vérification conditionne la confiance, quelle que soit la fréquence d'usage")
+st.caption("Titre à confirmer sur les vraies données : il doit dire ce que montre la figure.")
 zones = [filtres.zone, "Monde"] if filtres.zone != "Monde" else ["Monde"]
 resultat = comparer_zones(df_complet, filtres, zones, axe_3.confiance_selon_usage)
 st.plotly_chart(
-    barres_par_zone(resultat, x="groupe", titre="Part qui fait confiance aux résultats de l'IA, selon la fréquence d'usage",
+    barres_par_zone(resultat, x="groupe", titre="Part qui fait confiance à l'IA quand elle peut vérifier le résultat, selon la fréquence d'usage",
                     x_titre="Fréquence d'usage"),
     use_container_width=True,
 )
@@ -54,10 +55,10 @@ with cartes[1]:
     st.metric("2 · Outils et modèles", outils.iloc[0]["modalite"] if not outils.empty else "–", help="Outil le plus utilisé")
     st.page_link("pages/2_Outils.py", label="Ouvrir l'axe 2", icon="➡️")
 with cartes[2]:
-    st.metric("3 · Confiance", f"{axe_3.part_confiance_conditionnelle(df):.0%}", help="Confiance sous condition de vérifier")
+    st.metric("3 · Confiance", f"{axe_3.part_confiance_conditionnelle(df):.0%}", help="Confiance seulement si le résultat est vérifiable")
     st.page_link("pages/3_Confiance.py", label="Ouvrir l'axe 3", icon="➡️")
 with cartes[3]:
-    st.metric("4 · Coûts et freins", axe_4.premier_frein(df) or "–", help="Premier frein")
+    st.metric("4 · Coûts et freins", axe_4.premier_frein(df) or "–", help="Première raison d'éviter l'IA")
     st.page_link("pages/4_Couts.py", label="Ouvrir l'axe 4", icon="➡️")
 
 st.divider()
