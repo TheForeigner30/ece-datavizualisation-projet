@@ -22,21 +22,21 @@ SOURCES = ["Very important", "Important", "Somewhat important", "Not very import
 
 TRADUCTIONS_CONFIANCE = {
     "I trust it when I can easily verify the output": "Confiance si vérifiable",
-    "I trust it for many tasks, but not important work decisions": "Nombreuses tâches, hors décisions importantes",
+    "I trust it for many tasks, but not important work decisions": "Nombreuses tâches,\nhors décisions importantes",
     "I trust it for low-risk work tasks only": "Tâches à faible risque",
-    "I trust it for many tasks, including important work decisions": "Nombreuses tâches, y compris importantes",
-    "I do not trust it for most work tasks": "Pas confiance pour la plupart des tâches",
-    "Not sure / I do not use AI tools": "Ne sait pas / n'utilise pas l'IA",
+    "I trust it for many tasks, including important work decisions": "Nombreuses tâches,\ny compris importantes",
+    "I do not trust it for most work tasks": "Pas confiance pour\nla plupart des tâches",
+    "Not sure / I do not use AI tools": "Ne sait pas / n'utilise\npas les outils IA",
 }
 TRADUCTIONS_VERIFICATION = {
     "Run it locally": "Exécuter localement",
-    "Compare against codebase context": "Comparer au contexte du code",
-    "Inspect tests/security implications": "Inspecter tests et sécurité",
-    "Read official docs": "Lire la documentation officielle",
+    "Compare against codebase context": "Comparer avec le contexte\ndu code",
+    "Inspect tests/security implications": "Inspecter les tests et\nles implications de sécurité",
+    "Read official docs": "Lire la documentation\nofficielle",
     "Search Stack Overflow": "Rechercher sur Stack Overflow",
     "Use as-is": "Utiliser telle quelle",
     "Ask a coworker": "Demander à un collègue",
-    "I do not use AI tools.": "N'utilise pas d'outils IA",
+    "I do not use AI tools.": "Ne pas utiliser\nles outils IA",
 }
 TRADUCTIONS_SOURCES = {
     "Very important": "Très important", "Important": "Important",

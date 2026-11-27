@@ -53,7 +53,7 @@ def fig_distribution(resultat: pd.DataFrame, colonne: str, titre: str, populatio
     return (bars + labels).properties(
         title=alt.TitleParams(text=titre, subtitle=f"{source} · Population : {population} · n = {n:,} réponses valides".replace(",", " ")),
         height=max(145, 34 * len(data)),
-    ).configure_view(stroke=None).configure_axis(labelFontSize=12, titleFontSize=12)
+    ).configure_view(stroke=None).configure_axis(labelFontSize=12, titleFontSize=12, labelLimit=0, labelLineHeight=15).configure_legend(labelLimit=0)
 
 
 def bandeau_demo(demo: bool) -> None:
