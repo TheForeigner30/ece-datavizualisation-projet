@@ -18,34 +18,49 @@ ANNEE_PRINCIPALE = 2026
 # Séparateur des questions à choix multiples dans le CSV Stack Overflow.
 SEPARATEUR_CHOIX = ";"
 
-# Nom logique -> nom de colonne dans le CSV (à confirmer pour 2026).
+# Nom logique -> nom de colonne dans le CSV 2026 (vérifiés sur survey_results_schema.csv).
 COLONNES = {
     "id": "ResponseId",
     "pays": "Country",
-    "role": "DevType",
+    "role": "Role",
     "experience": "YearsCode",
     "taille_entreprise": "OrgSize",
     "secteur": "Industry",
     # Axe 1 – Adoption et usages
-    "usage_ia": "AISelect",            # fréquence d'usage (choix unique)
-    "sentiment_ia": "AISent",          # opinion sur l'IA (choix unique)
-    "taches_ia": "AITasks",            # tâches confiées à l'IA (choix multiples)
+    "usage_ia": "AISelect",              # types d'outils d'IA utilisés au travail (choix multiples)
+    "freq_codage": "AIFreq_1",           # fréquence par type d'outil : ordre supposé d'après les effectifs,
+    "freq_chat": "AIFreq_2",             # à confirmer dans le questionnaire 2026 (question bank)
+    "freq_agents": "AIFreq_3",
+    "freq_interne": "AIFreq_4",
+    "temps_quotidien": "AIDaily",        # part de la journée, posée aux seuls utilisateurs quotidiens
+    "sentiment_ia": "AISentiment",
+    "taches_ia": "AIWorkCurrentlyUse",   # parties du travail déjà confiées à l'IA (matrice)
     # Axe 2 – Outils et modèles
-    "outils_utilises": "AIAgentsHaveWorkedWith",   # choix multiples
-    "outils_voulus": "AIAgentsWantToWorkWith",     # choix multiples
-    "modeles_utilises": "LLMHaveWorkedWith",       # choix multiples
+    "outils_utilises": "AICodeAgentHaveWorkedWith",
+    "outils_voulus": "AICodeAgentWantToUseNext6Months",
+    "modeles_utilises": "LLMHaveWorkedWith",
     # Axe 3 – Confiance
-    "confiance_ia": "AIAcc",                       # choix unique
-    "conditions_confiance": "AITrustConditions",   # choix multiples
-    # Axe 4 – Coûts et freins
-    "freins_ia": "AIBarriers",                     # choix multiples
-    "criteres_modele": "LLMSelectionCriteria",     # choix multiples
+    "confiance_ia": "AITrust",               # choix unique
+    "conditions_confiance": "TrustReason",   # signaux de confiance dans l'information en général
+    # Axe 4 – Coûts, gouvernance et freins
+    "freins_ia": "AIAvoid",                  # raison d'éviter l'IA (choix unique)
+    "criteres_modele": "AIAdopt",            # facteurs d'adoption (3 choix max)
+    "cout_ia": "AICost",                     # le coût a-t-il changé l'usage
+    "usage_organisation": "AIUse",           # comment l'organisation utilise l'IA
+}
+
+# Colonnes de fréquence par type d'outil, avec le libellé affiché.
+TYPES_OUTILS = {
+    "freq_codage": "Assistants ou agents de code",
+    "freq_chat": "Chats d'IA généralistes",
+    "freq_agents": "Agents ou workflows automatisés",
+    "freq_interne": "Outils internes de l'entreprise",
 }
 
 # Colonnes à choix multiples (noms logiques).
 CHOIX_MULTIPLES = {
-    "role", "taches_ia", "outils_utilises", "outils_voulus",
-    "modeles_utilises", "conditions_confiance", "freins_ia", "criteres_modele",
+    "usage_ia", "taches_ia", "outils_utilises", "outils_voulus",
+    "modeles_utilises", "conditions_confiance", "criteres_modele",
 }
 
 # Zones géographiques proposées dans la barre de filtres.
