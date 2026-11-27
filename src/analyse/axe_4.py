@@ -2,16 +2,27 @@
 
 import pandas as pd
 
-from src.analyse.commun import parts_choix_multiples
+from src.analyse.commun import part_parmi, parts_choix_multiples
+
+# Libellés 2026 de AIAvoid (raisons d'éviter l'IA) et AIAdopt (facteurs d'adoption).
+N_EVITE_PAS = "I do not avoid using AI at work or school"
+HORS_FREINS = [N_EVITE_PAS, "Other, please specify:"]
+HORS_CRITERES = ["Not sure", "Other, please specify"]
 
 
 def freins(df: pd.DataFrame, top: int = 10) -> pd.DataFrame:
-    """Vue 4a : freins à l'adoption (choix multiples)."""
-    return parts_choix_multiples(df, "freins_ia", top=top)
+    """Vue 4a : raisons d'éviter l'IA. Part calculée sur tous les répondants à la question."""
+    res = parts_choix_multiples(df, "freins_ia")
+    return res[~res["modalite"].isin(HORS_FREINS)].head(top).reset_index(drop=True)
+
+
+def part_evite_pas(df: pd.DataFrame) -> float:
+    """Part des répondants qui n'évitent pas l'IA."""
+    return part_parmi(df, "freins_ia", [N_EVITE_PAS])
 
 
 def premier_frein(df: pd.DataFrame) -> str | None:
-    """Indicateur du tableau de bord : frein le plus cité."""
+    """Indicateur du tableau de bord : raison d'éviter l'IA la plus citée."""
     res = freins(df, top=1)
     return None if res.empty else str(res.loc[0, "modalite"])
 
@@ -30,5 +41,6 @@ def freins_par_taille(df: pd.DataFrame, top: int = 6) -> pd.DataFrame:
 
 
 def criteres_modele(df: pd.DataFrame, top: int = 10) -> pd.DataFrame:
-    """Vue 4c : critères de choix d'un modèle (qualité, coût…)."""
-    return parts_choix_multiples(df, "criteres_modele", top=top)
+    """Vue 4c : facteurs qui comptent pour adopter ou garder un outil d'IA (AIAdopt, 3 choix max)."""
+    res = parts_choix_multiples(df, "criteres_modele")
+    return res[~res["modalite"].isin(HORS_CRITERES)].head(top).reset_index(drop=True)
