@@ -1,6 +1,7 @@
 # Données : jamais versionnées (sauf la table d'harmonisation)
 data/*
 !data/harmonisation.csv
+!data/harmonisation_modeles.csv
 
 # Python
 __pycache__/
