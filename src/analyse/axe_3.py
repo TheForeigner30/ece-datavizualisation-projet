@@ -48,3 +48,14 @@ def confiance_selon_usage(df: pd.DataFrame) -> pd.DataFrame:
     res = part_par_groupe(df[df["frequence_ia"].isin(FREQUENCES)], "frequence_ia", "confiance_ia", [VERIFICATION])
     ordre = {f: i for i, f in enumerate(FREQUENCES)}
     return res.sort_values("groupe", key=lambda s: s.map(ordre)).reset_index(drop=True)
+
+
+REGULIERS = ["Daily", "Weekly"]
+
+
+def part_verification_reguliers(df: pd.DataFrame) -> float:
+    """Titre de la figure principale : parmi les utilisateurs quotidiens ou hebdomadaires,
+    part qui ne fait confiance à l'IA que s'ils peuvent vérifier."""
+    if "frequence_ia" not in df:
+        return float("nan")
+    return part_parmi(df[df["frequence_ia"].isin(REGULIERS)], "confiance_ia", [VERIFICATION])
