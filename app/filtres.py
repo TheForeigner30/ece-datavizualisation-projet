@@ -5,7 +5,7 @@ au changement de page. Les filtres propres à un axe utilisent des clés préfix
 import _racine  # noqa: F401
 import streamlit as st
 
-from src.config import ANNEES, TRANCHES_EXPERIENCE, ZONES
+from src.config import ANNEE_PRINCIPALE, ANNEES, TRANCHES_EXPERIENCE, ZONES
 from src.population import Filtres
 
 DEFAUTS = {"zone": "France", "annee": ANNEES[0], "roles": [], "experience": []}
@@ -35,6 +35,10 @@ def barre_filtres(roles_possibles: list[str]) -> Filtres:
                        on_change=_sauver, args=("roles",))
         st.multiselect("Expérience (vide = toutes)", [t[0] for t in TRANCHES_EXPERIENCE],
                        key=_persistant("experience"), on_change=_sauver, args=("experience",))
+        if st.session_state["annee"] != ANNEE_PRINCIPALE:
+            st.info(f"{st.session_state['annee']} : seules les questions harmonisées avec {ANNEE_PRINCIPALE} "
+                    "sont affichées (fréquence d'usage, modèles). Les autres vues restent vides. "
+                    "Le filtre de rôle n'a pas les mêmes libellés.")
     return Filtres(**{k: st.session_state[k] for k in DEFAUTS})
 
 
