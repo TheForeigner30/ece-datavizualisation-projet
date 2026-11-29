@@ -3,7 +3,7 @@
 import streamlit as st
 
 import donnees
-from affichage import afficher_population, bandeau_demo, barres, barres_groupes, barres_par_zone
+from affichage import pct, afficher_population, bandeau_demo, barres, barres_groupes, barres_par_zone
 from filtres import barre_filtres, cle_axe
 from src.analyse import axe_3
 from src.analyse.commun import comparer_zones
@@ -21,7 +21,7 @@ st.markdown("**Question pour l'ESN :** à quelles conditions les développeurs f
 # 3a – Niveaux de confiance (AITrust)
 pop = population_label(df, "confiance_ia", filtres)
 if afficher_population(pop):
-    st.metric("Font confiance à l'IA seulement s'ils peuvent vérifier", f"{axe_3.part_confiance_conditionnelle(df):.0%}")
+    st.metric("Font confiance à l'IA seulement s'ils peuvent vérifier", pct(axe_3.part_confiance_conditionnelle(df)))
     comparer = st.toggle("Comparer avec le Monde", key=cle_axe(3, "monde"))
     if comparer and filtres.zone != "Monde":
         niveaux = comparer_zones(df_complet, filtres, [filtres.zone, "Monde"], axe_3.niveaux_confiance)
@@ -45,4 +45,3 @@ if afficher_population(population_label(df, "conditions_confiance", filtres)):
                     use_container_width=True)
     st.caption("Question sur l'information de travail en général, pas sur l'IA. Jusqu'à 5 choix : "
                "les parts ne somment pas à 100 %.")
-
