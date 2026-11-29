@@ -31,7 +31,9 @@ def freins_par_taille(df: pd.DataFrame, top: int = 6) -> pd.DataFrame:
     """Vue 4b : part de chaque frein par taille d'entreprise (format long : taille, modalite, n, part)."""
     principaux = freins(df, top=top)["modalite"].tolist()
     morceaux = []
-    for taille, sous in df.dropna(subset=["taille_entreprise"]).groupby("taille_entreprise"):
+    if "freins_ia" not in df or "taille_entreprise" not in df:
+        principaux = []
+    for taille, sous in (df.dropna(subset=["taille_entreprise"]).groupby("taille_entreprise") if principaux else []):
         parts = parts_choix_multiples(sous, "freins_ia")
         parts = parts[parts["modalite"].isin(principaux)]
         morceaux.append(parts.assign(taille=taille, n_taille=int(sous["freins_ia"].notna().sum())))
