@@ -12,6 +12,11 @@ COULEURS_ZONES = {"France": "#2563EB", "Europe de l'Ouest": "#7C3AED", "Monde": 
 COULEUR = COULEURS_ZONES["France"]
 
 
+def pct(valeur: float) -> str:
+    """0.47 -> '47 %' ; valeur absente (question non posée cette année) -> '–'."""
+    return "–" if pd.isna(valeur) else f"{valeur:.0%}"
+
+
 def bandeau_demo(demo: bool) -> None:
     if demo:
         st.warning("Données de démonstration (factices) : lancez `python scripts/telecharger.py` "
