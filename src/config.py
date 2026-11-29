@@ -41,7 +41,7 @@ COLONNES = {
     "outils_voulus": "AICodeAgentWantToUseNext6Months",
     "outils_admires": "AICodeAgentAdmired",      # parmi les outils utilisés, ceux qu'on veut garder
     "modeles_utilises": "LLMHaveWorkedWith",
-    "modeles_voulus": "LLMWantToUseNext6Months",  # noms LLM à confirmer dans le notebook axe_2
+    "modeles_voulus": "LLMWantToWorkWith",
     "modeles_admires": "LLMAdmired",
     # Axe 3 – Confiance
     "confiance_ia": "AITrust",               # choix unique
