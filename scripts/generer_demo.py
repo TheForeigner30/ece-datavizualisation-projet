@@ -71,6 +71,11 @@ def generer(annee: int, n: int, graine: int) -> pd.DataFrame:
     for i, col in enumerate(["freq_codage", "freq_chat", "freq_agents", "freq_interne"]):
         utilise = df["usage_ia"].str.contains(TYPES[i], regex=False)
         df[col] = np.where(utilise, rng.choice(FREQUENCES, n, p=[0.7, 0.2, 0.1]), None)
+    # Admiré = sous-ensemble des outils utilisés (ceux qu'on veut garder)
+    for util, adm in [("outils_utilises", "outils_admires"), ("modeles_utilises", "modeles_admires")]:
+        df[adm] = [np.nan if pd.isna(x) else (";".join(o for o in x.split(";") if rng.random() < 0.7) or np.nan)
+                   for x in df[util]]
+    df["modeles_voulus"] = choix_multiples(rng, MODELES, n, 0.3)
     quotidien = df[["freq_codage", "freq_chat", "freq_agents", "freq_interne"]].eq("Daily").any(axis=1)
     df["temps_quotidien"] = np.where(quotidien, rng.choice(ORDRE_TEMPS, n), None)
     # Attrition de fin d'enquête : environ la moitié ne répond pas aux questions IA.
