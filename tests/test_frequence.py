@@ -13,3 +13,10 @@ def test_frequence_la_plus_forte_et_non_utilisateurs():
     })
     assert frequence_ia(df).tolist()[:3] == ["Daily", PAS_D_USAGE, "Monthly or Infrequent"]
     assert pd.isna(frequence_ia(df).iloc[3])   # pas de réponse : reste vide
+
+
+def test_frequence_2025_harmonisee():
+    df = pd.DataFrame({"usage_freq_2025": ["Yes, I use AI tools daily", "No, but I plan to soon",
+                                           "Yes, I use AI tools monthly or infrequently", np.nan]})
+    res = frequence_ia(df).tolist()
+    assert res[:3] == ["Daily", PAS_D_USAGE, "Monthly or Infrequent"] and pd.isna(res[3])
