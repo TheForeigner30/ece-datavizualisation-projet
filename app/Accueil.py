@@ -31,8 +31,12 @@ c2.metric("Font confiance à l'IA seulement s'ils peuvent vérifier", pct(axe_3.
 c3.metric("Première raison d'éviter l'IA", axe_4.premier_frein(df) or "–")
 
 # Figure principale : confiance selon la fréquence d'usage, zone choisie contre Monde
-st.subheader("La vérification conditionne la confiance, quelle que soit la fréquence d'usage")
-st.caption("Titre à confirmer sur les vraies données : il doit dire ce que montre la figure.")
+part_reguliers = axe_3.part_verification_reguliers(df)
+if part_reguliers == part_reguliers:   # faux seulement pour NaN (question absente cette année-là)
+    st.subheader(f"{pct(part_reguliers)} des utilisateurs quotidiens ou hebdomadaires ne font confiance "
+                 "à l'IA que s'ils peuvent vérifier le résultat")
+else:
+    st.subheader("Confiance dans l'IA selon la fréquence d'usage")
 zones = [filtres.zone, "Monde"] if filtres.zone != "Monde" else ["Monde"]
 resultat = comparer_zones(df_complet, filtres, zones, axe_3.confiance_selon_usage)
 st.plotly_chart(
@@ -40,6 +44,8 @@ st.plotly_chart(
                     x_titre="Fréquence d'usage"),
     use_container_width=True,
 )
+st.caption("Les utilisateurs occasionnels (Monthly or Infrequent) choisissent moins souvent cette réponse ; "
+           "leur effectif est faible : voir le n en survolant les barres.")
 for zone in zones:
     sous = appliquer_filtres(df_complet, replace(filtres, zone=zone))
     afficher_population(population_label(sous, "confiance_ia", replace(filtres, zone=zone)))
