@@ -2,6 +2,8 @@
 data/*
 !data/harmonisation.csv
 !data/harmonisation_modeles.csv
+# Données factices versionnées pour l'app déployée (Streamlit Cloud) tant que l'enquête réelle manque
+!data/demo/
 
 # Python
 __pycache__/
