@@ -11,6 +11,7 @@ RACINE = Path(__file__).resolve().parent.parent
 DOSSIER_BRUT = RACINE / "data" / "raw"
 DOSSIER_DEMO = RACINE / "data" / "demo"
 FICHIER_HARMONISATION = RACINE / "data" / "harmonisation.csv"
+FICHIER_HARMONISATION_MODELES = RACINE / "data" / "harmonisation_modeles.csv"
 
 ANNEES = [2026, 2025]
 ANNEE_PRINCIPALE = 2026
@@ -38,7 +39,10 @@ COLONNES = {
     # Axe 2 – Outils et modèles
     "outils_utilises": "AICodeAgentHaveWorkedWith",
     "outils_voulus": "AICodeAgentWantToUseNext6Months",
+    "outils_admires": "AICodeAgentAdmired",      # parmi les outils utilisés, ceux qu'on veut garder
     "modeles_utilises": "LLMHaveWorkedWith",
+    "modeles_voulus": "LLMWantToWorkWith",
+    "modeles_admires": "LLMAdmired",
     # Axe 3 – Confiance
     "confiance_ia": "AITrust",               # choix unique
     "conditions_confiance": "TrustReason",   # signaux de confiance dans l'information en général
@@ -79,8 +83,8 @@ TYPES_OUTILS = {
 
 # Colonnes à choix multiples (noms logiques).
 CHOIX_MULTIPLES = {
-    "usage_ia", "taches_ia", "outils_utilises", "outils_voulus",
-    "modeles_utilises", "conditions_confiance", "criteres_modele",
+    "usage_ia", "taches_ia", "outils_utilises", "outils_voulus", "outils_admires",
+    "modeles_utilises", "modeles_voulus", "modeles_admires", "conditions_confiance", "criteres_modele",
 }
 
 # Zones géographiques proposées dans la barre de filtres.
