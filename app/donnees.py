@@ -14,7 +14,7 @@ from src.population import Filtres, appliquer_filtres
 def enquete(annee: int) -> tuple[pd.DataFrame, bool]:
     """Renvoie (données de l'année, est_demo)."""
     chemin, demo = chemin_enquete(annee)
-    return charger_enquete(chemin), demo
+    return charger_enquete(chemin, annee), demo
 
 
 @st.cache_data

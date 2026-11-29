@@ -4,7 +4,7 @@ import plotly.express as px
 import streamlit as st
 
 import donnees
-from affichage import afficher_population, bandeau_demo, barres
+from affichage import pct, afficher_population, bandeau_demo, barres
 from filtres import barre_filtres, cle_axe
 from src.analyse import axe_4
 from src.population import population_label
@@ -25,7 +25,7 @@ df = df[df["secteur"].isin(choix)] if choix else df
 
 # 4a – Raisons d'éviter l'IA (AIAvoid)
 if afficher_population(population_label(df, "freins_ia", filtres)):
-    st.metric("N'évitent pas l'IA au travail", f"{axe_4.part_evite_pas(df):.0%}")
+    st.metric("N'évitent pas l'IA au travail", pct(axe_4.part_evite_pas(df)))
     st.plotly_chart(barres(axe_4.freins(df), "Raisons d'éviter l'IA au travail"), use_container_width=True)
     st.caption("Part de tous les répondants à la question, y compris ceux qui n'évitent pas l'IA.")
 

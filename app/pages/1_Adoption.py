@@ -4,7 +4,7 @@ import plotly.express as px
 import streamlit as st
 
 import donnees
-from affichage import COULEURS_ZONES, afficher_population, bandeau_demo, barres, barres_groupes, barres_par_zone
+from affichage import pct, COULEURS_ZONES, afficher_population, bandeau_demo, barres, barres_groupes, barres_par_zone
 from filtres import barre_filtres, cle_axe
 from src.analyse import axe_1
 from src.analyse.commun import comparer_zones
@@ -20,8 +20,8 @@ st.title("Axe 1 · Adoption et usages")
 st.markdown("**Question pour l'ESN :** qui utilise déjà l'IA, à quelle fréquence, et sur quelles tâches ?")
 
 c1, c2 = st.columns(2)
-c1.metric("Utilisent au moins un outil d'IA au travail", f"{axe_1.part_utilisateurs(df):.0%}")
-c2.metric("Utilisent l'IA chaque jour", f"{axe_1.part_quotidiens(df):.0%}")
+c1.metric("Utilisent au moins un outil d'IA au travail", pct(axe_1.part_utilisateurs(df)))
+c2.metric("Utilisent l'IA chaque jour", pct(axe_1.part_quotidiens(df)))
 
 # 1a – Fréquence d'usage, zone choisie contre Monde
 zones = [filtres.zone, "Monde"] if filtres.zone != "Monde" else ["Monde"]
@@ -69,4 +69,3 @@ if afficher_population(population_label(df, "temps_quotidien", filtres)):
 st.subheader("Sur quelles parties du travail ?")
 if afficher_population(population_label(df, "taches_ia", filtres)):
     st.plotly_chart(barres(axe_1.taches(df), "Parties du travail déjà confiées à l'IA"), use_container_width=True)
-
