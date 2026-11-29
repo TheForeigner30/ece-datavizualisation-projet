@@ -14,6 +14,8 @@ COLONNES_RESULTAT = ["modalite", "n", "part"]
 
 def repartition(df: pd.DataFrame, colonne: str, ordre: list[str] | None = None) -> pd.DataFrame:
     """Question à choix unique : nombre et part de chaque modalité (les parts somment à 1)."""
+    if colonne not in df:   # question absente cette année-là
+        return pd.DataFrame(columns=COLONNES_RESULTAT)
     reponses = df[colonne].dropna()
     if reponses.empty:
         return pd.DataFrame(columns=COLONNES_RESULTAT)
@@ -30,6 +32,8 @@ def parts_choix_multiples(df: pd.DataFrame, colonne: str, top: int | None = None
 
     Les parts ne somment PAS à 1 : le dénominateur est le nombre de répondants à la question.
     """
+    if colonne not in df:
+        return pd.DataFrame(columns=COLONNES_RESULTAT)
     listes = separer_choix(df[colonne])
     if listes.empty:
         return pd.DataFrame(columns=COLONNES_RESULTAT)
@@ -41,6 +45,8 @@ def parts_choix_multiples(df: pd.DataFrame, colonne: str, top: int | None = None
 
 def part_parmi(df: pd.DataFrame, colonne: str, modalites: list[str]) -> float:
     """Part des répondants à la question dont la réponse est dans `modalites` (choix unique)."""
+    if colonne not in df:
+        return float("nan")
     reponses = df[colonne].dropna()
     if reponses.empty:
         return float("nan")
@@ -49,6 +55,8 @@ def part_parmi(df: pd.DataFrame, colonne: str, modalites: list[str]) -> float:
 
 def part_par_groupe(df: pd.DataFrame, groupe: str, colonne: str, modalites: list[str]) -> pd.DataFrame:
     """Pour chaque modalité de `groupe`, part des répondants à `colonne` dont la réponse est dans `modalites`."""
+    if groupe not in df or colonne not in df:
+        return pd.DataFrame(columns=["groupe", "n", "part"])
     sous = df[[groupe, colonne]].dropna()
     res = (
         sous.assign(cible=sous[colonne].isin(modalites))
