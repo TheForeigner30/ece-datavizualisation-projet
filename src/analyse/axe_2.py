@@ -15,6 +15,9 @@ from src.analyse.commun import parts_choix_multiples
 from src.chargement import separer_choix
 from src.config import FICHIER_HARMONISATION_MODELES, N_MASQUE
 
+# Réponses « autre » : retirées des classements (ce n'est pas un outil).
+AUTRES = {"Other, please specify", "Other, please specify:", "Other (please specify):"}
+
 FAMILLES = {
     "outils": {"utilise": "outils_utilises", "voulu": "outils_voulus", "admire": "outils_admires"},
     "modeles": {"utilise": "modeles_utilises", "voulu": "modeles_voulus", "admire": "modeles_admires"},
@@ -23,7 +26,8 @@ FAMILLES = {
 
 def classement(df: pd.DataFrame, famille: str = "outils", top: int = 10) -> pd.DataFrame:
     """Vue 2a : part des répondants ayant utilisé chaque outil ou modèle (choix multiples)."""
-    return parts_choix_multiples(df, FAMILLES[famille]["utilise"], top=top)
+    res = parts_choix_multiples(df, FAMILLES[famille]["utilise"])
+    return res[~res["modalite"].isin(AUTRES)].head(top).reset_index(drop=True)
 
 
 def classement_outils(df: pd.DataFrame, top: int = 10) -> pd.DataFrame:
@@ -58,26 +62,34 @@ def retention(df: pd.DataFrame, famille: str = "outils", n_min: int = N_MASQUE) 
     """Vue 2b : pour chaque outil, part d'utilisation et taux de rétention.
 
     - part_utilisation = utilisateurs de l'outil / répondants à la question « utilisé »
-    - retention        = parmi ses utilisateurs, part qui veut continuer (colonne Admired)
-    Les outils utilisés par moins de `n_min` répondants sont retirés : leur taux n'est pas fiable.
+    - retention        = parmi ses utilisateurs ayant répondu à la question « voulu »,
+                         part qui veut continuer (colonne Admired)
+    Les outils dont la base de rétention est sous `n_min` sont retirés : leur taux n'est pas fiable.
     """
     cols = FAMILLES[famille]
     n_repondants = int(df[cols["utilise"]].notna().sum()) if cols["utilise"] in df else 0
     utilises = _comptes(df, cols["utilise"])
+    # Base de la rétention : utilisateurs de l'outil qui ont AUSSI répondu à la question « voulu ».
+    # Ceux qui ont sauté cette question ne peuvent pas avoir d'outil « admiré » : les compter
+    # au dénominateur ferait baisser artificiellement la rétention.
+    base = df[df[cols["voulu"]].notna()] if cols["voulu"] in df else df
+    utilises_base = _comptes(base, cols["utilise"]).reindex(utilises.index, fill_value=0)
     admires = _comptes_admires(df, cols["utilise"], cols["admire"]).reindex(utilises.index, fill_value=0)
-    res = pd.DataFrame({"n_utilise": utilises, "n_admire": admires})
-    res = res[res["n_utilise"] >= n_min]
+    res = pd.DataFrame({"n_utilise": utilises, "n_base_retention": utilises_base, "n_admire": admires})
+    res = res[(res["n_base_retention"] >= n_min) & ~res.index.isin(AUTRES)]
     if res.empty or n_repondants == 0:
-        return pd.DataFrame(columns=["modalite", "n_utilise", "n_admire", "part_utilisation", "retention"])
+        return pd.DataFrame(columns=["modalite", "n_utilise", "n_base_retention", "n_admire",
+                                     "part_utilisation", "retention"])
     res["part_utilisation"] = res["n_utilise"] / n_repondants
-    res["retention"] = res["n_admire"] / res["n_utilise"]
+    res["retention"] = res["n_admire"] / res["n_base_retention"]
     return res.rename_axis("modalite").reset_index().sort_values("part_utilisation", ascending=False,
                                                                  ignore_index=True)
 
 
 def envie(df: pd.DataFrame, famille: str = "outils", top: int = 10) -> pd.DataFrame:
     """Vue 2c : outils que les répondants veulent utiliser dans les 6 prochains mois."""
-    return parts_choix_multiples(df, FAMILLES[famille]["voulu"], top=top)
+    res = parts_choix_multiples(df, FAMILLES[famille]["voulu"])
+    return res[~res["modalite"].isin(AUTRES)].head(top).reset_index(drop=True)
 
 
 # --- Comparaison 2025 / 2026 des modèles -------------------------------------------------

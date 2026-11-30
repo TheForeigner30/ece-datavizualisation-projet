@@ -41,7 +41,7 @@ COLONNES = {
     "outils_voulus": "AICodeAgentWantToUseNext6Months",
     "outils_admires": "AICodeAgentAdmired",      # parmi les outils utilisés, ceux qu'on veut garder
     "modeles_utilises": "LLMHaveWorkedWith",
-    "modeles_voulus": "LLMWantToUseNext6Months",  # noms LLM à confirmer dans le notebook axe_2
+    "modeles_voulus": "LLMWantToWorkWith",
     "modeles_admires": "LLMAdmired",
     # Axe 3 – Confiance
     "confiance_ia": "AITrust",               # choix unique
@@ -51,6 +51,26 @@ COLONNES = {
     "criteres_modele": "AIAdopt",            # facteurs d'adoption (3 choix max)
     "cout_ia": "AICost",                     # le coût a-t-il changé l'usage
     "usage_organisation": "AIUse",           # comment l'organisation utilise l'IA
+}
+
+# Autres années : nom logique -> colonne de CETTE année. Seules les questions qui mesurent
+# la même chose sont reprises ; les autres restent absentes (les vues l'affichent).
+# Voir docs/harmonisation.md avant d'ajouter une ligne.
+COLONNES_PAR_ANNEE = {
+    2025: {
+        "id": "ResponseId",
+        "pays": "Country",
+        "role": "DevType",                      # libellés différents de Role 2026
+        "experience": "YearsCode",
+        "taille_entreprise": "OrgSize",
+        "secteur": "Industry",
+        "usage_freq_2025": "AISelect",          # en 2025, AISelect = fréquence d'usage (choix unique)
+        "modeles_utilises": "AIModelsHaveWorkedWith",   # modèles précis (2026 : fournisseurs)
+        "modeles_voulus": "AIModelsWantToWorkWith",
+        "modeles_admires": "AIModelsAdmired",
+        # Non repris : AIAcc (autre question que AITrust), AISent (autre échelle),
+        # AIAgentExternal (posée aux seuls utilisateurs d'agents, sans « voulu »).
+    },
 }
 
 # Colonnes de fréquence par type d'outil, avec le libellé affiché.

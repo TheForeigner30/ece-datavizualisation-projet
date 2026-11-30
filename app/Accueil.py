@@ -6,7 +6,7 @@ from dataclasses import replace
 import streamlit as st
 
 import donnees
-from affichage import afficher_population, bandeau_demo, barres_par_zone
+from affichage import pct, afficher_population, bandeau_demo, barres_par_zone
 from filtres import barre_filtres
 from src.analyse import axe_1, axe_2, axe_3, axe_4
 from src.analyse.commun import comparer_zones
@@ -26,8 +26,8 @@ st.markdown("**Pour l'ESN :** équiper sans outiller la vérification, c'est pay
 
 # Trois indicateurs
 c1, c2, c3 = st.columns(3)
-c1.metric("Utilisent l'IA chaque jour", f"{axe_1.part_quotidiens(df):.0%}")
-c2.metric("Font confiance à l'IA seulement s'ils peuvent vérifier", f"{axe_3.part_confiance_conditionnelle(df):.0%}")
+c1.metric("Utilisent l'IA chaque jour", pct(axe_1.part_quotidiens(df)))
+c2.metric("Font confiance à l'IA seulement s'ils peuvent vérifier", pct(axe_3.part_confiance_conditionnelle(df)))
 c3.metric("Première raison d'éviter l'IA", axe_4.premier_frein(df) or "–")
 
 # Figure principale : confiance selon la fréquence d'usage, zone choisie contre Monde
@@ -48,14 +48,14 @@ for zone in zones:
 st.subheader("Les quatre axes")
 cartes = st.columns(4)
 with cartes[0]:
-    st.metric("1 · Adoption et usages", f"{axe_1.part_quotidiens(df):.0%}", help="Utilisateurs quotidiens")
+    st.metric("1 · Adoption et usages", pct(axe_1.part_quotidiens(df)), help="Utilisateurs quotidiens")
     st.page_link("pages/1_Adoption.py", label="Ouvrir l'axe 1", icon="➡️")
 with cartes[1]:
     outils = donnees.calcul_courant(axe_2.classement_outils, filtres)
     st.metric("2 · Outils et modèles", outils.iloc[0]["modalite"] if not outils.empty else "–", help="Outil le plus utilisé")
     st.page_link("pages/2_Outils.py", label="Ouvrir l'axe 2", icon="➡️")
 with cartes[2]:
-    st.metric("3 · Confiance", f"{axe_3.part_confiance_conditionnelle(df):.0%}", help="Confiance seulement si le résultat est vérifiable")
+    st.metric("3 · Confiance", pct(axe_3.part_confiance_conditionnelle(df)), help="Confiance seulement si le résultat est vérifiable")
     st.page_link("pages/3_Confiance.py", label="Ouvrir l'axe 3", icon="➡️")
 with cartes[3]:
     st.metric("4 · Coûts et freins", axe_4.premier_frein(df) or "–", help="Première raison d'éviter l'IA")
