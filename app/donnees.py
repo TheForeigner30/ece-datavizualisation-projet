@@ -8,12 +8,27 @@ import streamlit as st
 from src.chargement import charger_enquete, chemin_enquete, separer_choix
 from src.config import ANNEE_PRINCIPALE
 from src.population import Filtres, appliquer_filtres
-
+from src.telechargement import telecharger
 
 @st.cache_data(show_spinner="Chargement de l'enquête…")
 def enquete(annee: int) -> tuple[pd.DataFrame, bool]:
-    """Renvoie (données de l'année, est_demo)."""
-    chemin, demo = chemin_enquete(annee)
+    """Renvoie (données de l'année, est_demo).
+
+    Sans vraies données (clone frais, application en ligne), on les télécharge d'abord ;
+    les données de démonstration ne servent que si le téléchargement échoue.
+    """
+    try:
+        chemin, demo = chemin_enquete(annee)
+    except FileNotFoundError:
+        chemin, demo = None, True
+    if demo:
+        with st.spinner(f"Premier lancement : téléchargement de l'enquête {annee} (environ 130 Mo)…"):
+            try:
+                telecharger(annee, afficher=lambda _: None)
+                chemin, demo = chemin_enquete(annee)
+            except RuntimeError as erreur:
+                if chemin is None:
+                    raise FileNotFoundError(str(erreur)) from erreur
     return charger_enquete(chemin, annee), demo
 
 
