@@ -1,44 +1,29 @@
-"""Télécharge le jeu de données Stack Overflow d'une année dans data/raw/<année>/.
+"""Télécharge l'enquête Stack Overflow dans data/raw/<année>/.
 
-Usage : python scripts/telecharger.py --annee 2026
-(et --annee 2025 pour la comparaison). L'URL suit le schéma des années
-précédentes : à vérifier sur https://survey.stackoverflow.co si le
-téléchargement échoue, et à corriger dans URL_MODELE.
+Usage : python scripts/telecharger.py              (2026 et 2025)
+        python scripts/telecharger.py --annee 2026
+Le code de téléchargement est dans src/telechargement.py : l'application l'utilise aussi
+quand les données manquent (par exemple une fois déployée en ligne).
 """
 
 import argparse
-import io
 import sys
-import urllib.request
-import zipfile
 from pathlib import Path
 
-RACINE = Path(__file__).resolve().parent.parent
-URL_MODELE = "https://survey.stackoverflow.co/datasets/stack-overflow-developer-survey-{annee}.zip"
-A_GARDER = ("survey_results_public.csv", "survey_results_schema.csv")
-
-
-def telecharger(annee: int) -> Path:
-    cible = RACINE / "data" / "raw" / str(annee)
-    cible.mkdir(parents=True, exist_ok=True)
-    url = URL_MODELE.format(annee=annee)
-    print(f"Téléchargement de {url} …")
-    with urllib.request.urlopen(url) as reponse:
-        contenu = reponse.read()
-    with zipfile.ZipFile(io.BytesIO(contenu)) as archive:
-        for nom in archive.namelist():
-            if Path(nom).name in A_GARDER:
-                (cible / Path(nom).name).write_bytes(archive.read(nom))
-                print(f"  -> {cible / Path(nom).name}")
-    return cible
-
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+from src.config import ANNEES  # noqa: E402
+from src.telechargement import telecharger  # noqa: E402
 
 if __name__ == "__main__":
     parseur = argparse.ArgumentParser(description=__doc__)
-    parseur.add_argument("--annee", type=int, default=2026)
+    parseur.add_argument("--annee", type=int, choices=ANNEES, help="une seule année (défaut : toutes)")
     args = parseur.parse_args()
-    try:
-        telecharger(args.annee)
-    except Exception as erreur:  # message clair plutôt qu'une trace
-        sys.exit(f"Échec du téléchargement : {erreur}\nTéléchargez le zip à la main et "
-                 f"placez survey_results_public.csv dans data/raw/{args.annee}/.")
+    echec = False
+    for annee in ([args.annee] if args.annee else ANNEES):
+        try:
+            chemin = telecharger(annee)
+            print(f"  -> {chemin} ({chemin.stat().st_size / 1e6:.0f} Mo)")
+        except RuntimeError as erreur:
+            print(erreur, file=sys.stderr)
+            echec = True
+    sys.exit(1 if echec else 0)
